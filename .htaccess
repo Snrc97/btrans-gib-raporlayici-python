@@ -1,0 +1,2 @@
+# Bu dizin yalnızca public/ altından servis edilir.
+Require all denied
