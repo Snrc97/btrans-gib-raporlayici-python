@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 storage/browsers/
 storage/portal/
+public/storage/

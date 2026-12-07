@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# btrans-portal — BTRANS portal otomasyonu kurulumu.
+# BTRANS portal otomasyonu — kurulum betiği.
 #
-# Kullanım (root):   bash /www/wwwroot/btrans-portal/private/install.sh
-# Kullanıcı seçmek:  WEB_USER=www bash .../install.sh
+# Kullanım (root):   bash private/install.sh
+# Kullanıcı seçmek:  WEB_USER=www bash private/install.sh
 #
 set -euo pipefail
 

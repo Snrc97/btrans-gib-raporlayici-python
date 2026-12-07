@@ -7,7 +7,9 @@
 ![lxml](https://img.shields.io/badge/lxml-5.0%2B-orange)
 ![Servis](https://img.shields.io/badge/servis-btrans--portal-brightgreen)
 
-`btrans-portal`, `example.com` Laravel uygulamasının BTRANS entegrasyonunda **portal otomasyonu katmanıdır**. Laravel tarafındaki `App\Services\BtransPortalService`, bu depodaki Python CLI'yi `Symfony Process` ile çağırır; kimlik bilgileri komut satırına yazılmaz, `0600` izinli geçici payload dosyasıyla taşınır.
+Bu depo, GİB BTRANS portalına bildirim gönderen **proje bağımsız bir otomasyon modülüdür**. Herhangi bir Laravel uygulamasındaki `App\Services\BtransPortalService` (veya başka bir çağıran), Python CLI'yi `Symfony Process` ile çalıştırır; kimlik bilgileri komut satırına yazılmaz, `0600` izinli geçici payload dosyasıyla taşınır.
+
+> CLI'ye JSON payload veren herhangi bir uygulama/dil bu modülü kullanabilir. Aşağıdaki Laravel entegrasyonu yalnızca referans örnektir.
 
 ---
 
@@ -21,7 +23,7 @@
 - [Kurulum](#kurulum)
 - [Yapılandırma](#yapılandırma)
 - [Kullanım](#kullanım)
-- [Laravel Entegrasyonu](#laravel-entegrasyonu)
+- [Entegrasyon](#entegrasyon)
 - [Güvenlik](#güvenlik)
 - [Sorun Giderme](#sorun-giderme)
 - [Geliştirme](#geliştirme)
@@ -178,7 +180,7 @@ curl -s https://btrans.example.com/
 
 ## Yapılandırma
 
-Kimlik bilgileri ve servis ayarları **Laravel tarafındaki** `config/btrans.php` + `.env` üzerinden yönetilir; Python tarafı bu değerleri payload'dan alır. Python'da kimlik bilgisi için ortam değişkeni okunmaz.
+Kimlik bilgileri ve servis ayarları çağıran uygulama tarafından (referans: Laravel `config/btrans.php` + `.env`) yönetilir; Python tarafı bu değerleri payload'dan alır. Python'da kimlik bilgisi için ortam değişkeni okunmaz.
 
 ### Laravel `.env` anahtarları
 
@@ -301,13 +303,13 @@ Her `rows[]` elemanı aşağıdaki alanları taşır:
   "action": "send",
   "filename": "BTRANS_202611_001",
   "out_dir": "/var/www/btrans-portal/storage/portal",
-  "xsd_path": "/var/www/example.com/resources/schema/btrans.xsd",
+  "xsd_path": "/var/www/laravel-app/resources/schema/btrans.xsd",
   "mock": true,
   "rows": [
     {
       "kurulus_kodu": "50",
       "vkn": "1234567890",
-      "unvan": "example E-TICARET A.S.",
+      "unvan": "ORNEK TICARET A.S.",
       "internet_adresi": "https://example.com",
       "donem": "202601-202611",
       "dosya_no": "BTRANS2026110001",
@@ -335,7 +337,7 @@ private/.venv/bin/python private/main.py --payload /tmp/btrans-mock.json
 {
   "action": "send",
   "filename": "BTRANS_202611_001",
-  "xsd_path": "/var/www/example.com/resources/schema/btrans.xsd",
+  "xsd_path": "/var/www/laravel-app/resources/schema/btrans.xsd",
   "out_dir": "/var/www/btrans-portal/storage/portal",
   "credentials": {
     "username": "GIB_KULLANICI_KODU",
@@ -349,7 +351,7 @@ private/.venv/bin/python private/main.py --payload /tmp/btrans-mock.json
     {
       "kurulus_kodu": "50",
       "vkn": "1234567890",
-      "unvan": "example E-TICARET A.S.",
+      "unvan": "ORNEK TICARET A.S.",
       "internet_adresi": "https://example.com",
       "donem": "202601-202611",
       "dosya_no": "BTRANS2026110001",
@@ -386,14 +388,14 @@ private/.venv/bin/python private/main.py --payload /tmp/btrans-mock.json
   <Bilgi>GIB BTRANS DOKUMU</Bilgi>
   <KurulusKodu>50</KurulusKodu>
   <VKN>1234567890</VKN>
-  <Unvan>example E-TICARET A.S.</Unvan>
+  <Unvan>ORNEK TICARET A.S.</Unvan>
   <Filtre>DOKUM (PORTAL)</Filtre>
   <KayitSayisi>1</KayitSayisi>
   <Kayitlar>
     <Kayit>
       <KurulusKodu>50</KurulusKodu>
       <VKN>1234567890</VKN>
-      <Unvan>example E-TICARET A.S.</Unvan>
+      <Unvan>ORNEK TICARET A.S.</Unvan>
       <InternetAdresi>https://example.com</InternetAdresi>
       <Donem>202601-202611</Donem>
       <DosyaNo>BTRANS2026110001</DosyaNo>
@@ -432,7 +434,7 @@ Ek alanlar: `message`, `errors[]`, `portal_reference`, `poll_attempts`, `xml_pat
 
 ---
 
-## Laravel Entegrasyonu
+## Entegrasyon
 
 ```text
 AdminBtransController / BtransGibService
@@ -447,8 +449,8 @@ private/.venv/bin/python private/main.py --payload ...
 BtransPortalService → last-run.json + storage/portal çıktıları
 ```
 
-- Çağıran servis: `example.com/app/Services/BtransPortalService.php`
-- Ayar dosyası: `example.com/config/btrans.php`
+- Çağıran servis: Laravel uygulamasında `app/Services/BtransPortalService.php`
+- Ayar dosyası: Laravel uygulamasında `config/btrans.php`
 - `isAvailable()` kontrolü: `main.py` mevcut mu ve `python -c "import lxml, playwright"` başarılı mı?
 - Süreç ortamı: `PLAYWRIGHT_BROWSERS_PATH=<kök>/storage/browsers`, `HOME=<çıktı dizini>`
 - Zaman aşımı: `BTRANS_PORTAL_TIMEOUT` (varsayılan 600 sn)
