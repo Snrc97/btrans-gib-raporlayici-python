@@ -33,6 +33,8 @@ Bu depo, GİB BTRANS portalına bildirim gönderen **proje bağımsız bir otoma
 
 ## Genel Bakış
 
+> **Kapsam:** Bu servis yalnızca GİB **BTRANS bildirimi** üretir, doğrular ve portala gönderir. Beyanname (KDV, muhtasar, kurumlar vb.) oluşturmaz/göndermez; beyanname muhasebeci tarafından GİB e-Beyanname üzerinden verilir. Laravel panelindeki döküm (Excel/XML) muhasebecinin kontrol ve beyanname sürecine destek olur.
+
 BTRANS portalına bildirim göndermek manuel bir akıştır: paket hazırla, doğrula, yükle, onay bekle, hata varsa raporu indir. Bu servis söz konusu akışı tek komuta indirir:
 
 ```text
